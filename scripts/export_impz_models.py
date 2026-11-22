@@ -63,6 +63,9 @@ for ty in TYPES:
     for src in sorted((ASSETS / 'models/impz' / FOLDER[ty]).glob('*.bbmodel')):
         fid = src.stem                                   # body_green, head_afro, eyes_lazer ...
         short = fid.split('_', 1)[1]
+        if (ty, short) not in names:                     # game-only models, like the white base body, aren't collection traits
+            print(f'  skipped {fid} (not in the collection)')
+            continue
         model = json.loads(src.read_text(encoding='utf8'))
         (OUT / 'models' / f'{fid}.json').write_text(json.dumps(slim(model), separators=(',', ':')), encoding='utf8')
         shutil.copyfile(ASSETS / 'textures/impz' / FOLDER[ty] / f'{fid}.png', OUT / 'textures' / f'{fid}.png')
