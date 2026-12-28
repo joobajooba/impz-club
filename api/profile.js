@@ -1,11 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { verifyMessage } from "viem";
-import { bioError } from "../src/lib/bio.js";
+import { bioError } from "./_lib/bio.js";
 
-const SUPABASE_URL =
-  process.env.VITE_SUPABASE_URL ||
-  process.env.SUPABASE_URL ||
-  "https://phlixtsxxuicatmrmdou.supabase.co";
+// The game's database. The website has its own (VITE_SUPABASE_URL), so never read that name here:
+// the game's sign-in and coins would look in the wrong one.
+const SUPABASE_URL = process.env.GAME_SUPABASE_URL || "https://phlixtsxxuicatmrmdou.supabase.co";
 // Server-only secret, set in Vercel. Never give it a VITE_ prefix (Vite ships those to the browser)
 // and never write it in this file.
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
