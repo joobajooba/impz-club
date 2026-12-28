@@ -295,7 +295,7 @@ export default async function handler(req, res) {
       } catch (error) {
         savedError = error.message;
       }
-      json(res, 200, { wallet, imps, traits: traitsOf(imps), saved, savedError });
+      json(res, 200, { imps, traits: traitsOf(imps), saved, savedError });
       return;
     }
 

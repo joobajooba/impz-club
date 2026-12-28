@@ -19,6 +19,8 @@ The Club Impz website, https://www.impz.club. Vercel puts `main` live.
 | `/api/profile`, `/api/imps` | The game (`joobajooba/club-impz`): sign-in, usernames, Imp Coins and owned traits |
 | `/api/ipfs/<cid>/<id>` | Impling pictures, passed on from IPFS |
 
+`/api/profile` never sends a full wallet address, only the short form (`0x71c7…8976f`), and shows an account only to its own signed-in wallet. The one exception is the sign-in message, which repeats the address it was asked for. Keep it that way: holders' addresses are public on the blockchain, so a lookup by address would tie every username to its wallet.
+
 ## Two databases
 
 The website uses Supabase project `pxynbwxueyjvrkirnbbl`. The game's server files use `phlixtsxxuicatmrmdou`. See `supabase/README.md`.
