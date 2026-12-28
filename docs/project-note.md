@@ -130,7 +130,7 @@ Built with Supabase (project `pxynbwxueyjvrkirnbbl`). Details are in `.env.local
 - **Under 13s:** blocked in the browser (the form is wiped and nothing is sent) **and** in the database (the sign-up is cancelled and nothing is saved).
 - **Log in:** username and password, through the `login` server function. It looks up the email privately, gives one message for every failure, and limits guesses.
 - **My Profile:** players can change only their country and news choice. Age group, username and terms record are locked by the database.
-- **Terms and Privacy:** draft placeholders, version `2026-12-22-draft`.
+- **Terms and Privacy:** version `2026-12-28`, with the wording in `src/legal/`. A new version needs `src/lib/terms.js` and a migration for `current_terms_version()`, live at the same time.
 - **Bot check:** Cloudflare Turnstile on Sign Up, Log In and Forgot Password. Supabase checks it on the server (CAPTCHA on), so it can't be skipped. It only works on `localhost` and `impz.club`, so open the site at **http://localhost:8080**.
 
 | Piece | Where |

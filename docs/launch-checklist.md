@@ -64,7 +64,7 @@ This repo already runs www.impz.club, so there is no domain to move: merging to 
 
 ## Legal
 
-- [ ] Replace the draft **Terms** and **Privacy Policy** with the real text, ideally checked by a lawyer.
+- [x] Replace the draft **Terms** and **Privacy Policy** with the real text, ideally checked by a lawyer.
 - [ ] When they change, bump the version in **both** `src/lib/terms.js` and the database's `current_terms_version()` (a new migration).
 - [ ] Keep a copy of every old version (for example `/terms/2026-12-22-draft`), and make My Profile link each player to the version **they** agreed to. Right now it links the current pages, which is right only while there is one version.
 

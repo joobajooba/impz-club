@@ -48,7 +48,7 @@ async function makePlayers(specs, tag = '') {
     insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
       created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change, email_change_token_current, phone_change, phone_change_token, reauthentication_token)
     values ('00000000-0000-0000-0000-000000000000', '${p.id}', 'authenticated', 'authenticated', '${p.email}', '', now(),
-      '{"provider":"email","providers":["email"]}', '${JSON.stringify({ username: p.username, age_group: p.age ?? '18_plus', terms_accepted: true, terms_version: '2026-12-22-draft' })}',
+      '{"provider":"email","providers":["email"]}', '${JSON.stringify({ username: p.username, age_group: p.age ?? '18_plus', terms_accepted: true, terms_version: '2026-12-28' })}',
       now(), now(), '', '', '', '', '', '', '', '');
     insert into auth.sessions (id, user_id, created_at, updated_at, aal) values ('${p.session}', '${p.id}', now(), now(), 'aal1');
     insert into auth.refresh_tokens (instance_id, token, user_id, revoked, created_at, updated_at, session_id)
