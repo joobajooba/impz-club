@@ -10,10 +10,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createPublicClient, defineChain, http } from "viem";
 
-const SUPABASE_URL =
-  process.env.VITE_SUPABASE_URL ||
-  process.env.SUPABASE_URL ||
-  "https://phlixtsxxuicatmrmdou.supabase.co";
+// The game's database. The website has its own (VITE_SUPABASE_URL), so never read that name here:
+// the game's sign-in and coins would look in the wrong one.
+const SUPABASE_URL = process.env.GAME_SUPABASE_URL || "https://phlixtsxxuicatmrmdou.supabase.co";
 // Server-only secret, set in Vercel. Never give it a VITE_ prefix and never write it in this file.
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 
@@ -296,7 +295,7 @@ export default async function handler(req, res) {
       } catch (error) {
         savedError = error.message;
       }
-      json(res, 200, { wallet, imps, traits: traitsOf(imps), saved, savedError });
+      json(res, 200, { imps, traits: traitsOf(imps), saved, savedError });
       return;
     }
 

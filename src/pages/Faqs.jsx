@@ -1,101 +1,55 @@
-const FAQS = [
-  {
-    question: "What is Implingz?",
-    answer: (
-      <p>
-        Implingz is a collection of <strong>2,222 unique PFPs</strong> launched on Robinhood Chain, originally
-        released as a free mint on OpenSea. Each Imp is built with unique traits and is designed to unlock a
-        growing range of <strong>gamified experiences, utilities and future adventures</strong>.
-      </p>
-    ),
-  },
-  {
-    question: "What makes Implingz stand out?",
-    answer: (
-      <p>
-        <strong>Impz are built to evolve.</strong> From new art and collectibles to games, Web3 experiences and
-        metaverse integrations, we&apos;re constantly expanding what your Imp can do. The goal is simple:{" "}
-        <strong>give holders more reasons to use, play and be part of the Impz ecosystem.</strong>
-      </p>
-    ),
-  },
-  {
-    question: "What is the collection supply?",
-    answer: (
-      <p>
-        There are <strong>2,222 unique Impz</strong>, each featuring a combination of traits with different
-        rarities. No two Impz are exactly alike.
-      </p>
-    ),
-  },
-  {
-    question: "Where can I get an Imp?",
-    answer: (
-      <p>
-        Impz are available to trade on the{" "}
-        <strong>
-          <a href="https://opensea.io/collection/implingz" target="_blank" rel="noopener noreferrer">
-            OpenSea
-          </a>{" "}
-          secondary market
-        </strong>. Find an Imp you like, grab it, and join the adventure.
-      </p>
-    ),
-  },
-  {
-    question: "Will there be royalties?",
-    answer: (
-      <>
-        <p>
-          Royalties and holder rewards are something we&apos;re continuously evolving. Chapter 1 introduced
-          rewards through <strong>free Implingz Keeps and $DERP drops</strong> for Adventurers, alongside{" "}
-          <strong>Chapter 1 Staking</strong>, which introduced IMP Coins with future utility.
-        </p>
-        <p>
-          We&apos;re focused on creating <strong>new and engaging reward systems</strong> that evolve alongside
-          the Web3 space and give the community more ways to benefit from holding and participating.
-        </p>
-      </>
-    ),
-  },
-  {
-    question: "Where can I stay updated?",
-    answer: (
-      <>
-        <p>
-          The best place to stay connected is our{" "}
-          <strong>
-            <a href="https://discord.gg/dPfutyc55" target="_blank" rel="noopener noreferrer">
-              Discord
-            </a>
-          </strong>, where we share regular updates, development news and community discussions.
-        </p>
-        <p>
-          For bigger announcements and project updates, follow us on{" "}
-          <strong>
-            <a href="https://x.com/j00ba_j00ba" target="_blank" rel="noopener noreferrer">
-              X
-            </a>
-          </strong>{" "}
-          and keep up with the latest from Implingz.
-        </p>
-      </>
-    ),
-  },
-];
+import { useId, useState } from 'react';
+import { Link } from 'react-router';
+import usePageTitle from './usePageTitle.js';
+import { FAQS } from '../faqs.js';
+import './Faqs.css';
+
+// One piece of an answer: text, a link to another site (new tab), or a link to a page here (no reload).
+function Piece({ piece }) {
+  if (typeof piece === 'string') return piece;
+  if (piece.to) return <Link className="faq__link" to={piece.to}>{piece.text}</Link>;
+  return (
+    <a className="faq__link" href={piece.href} target="_blank" rel="noopener noreferrer">
+      {piece.text}<span className="visually-hidden"> (opens in a new tab)</span>
+    </a>
+  );
+}
+
+function Question({ item }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <li className="faq">
+      <h3 className="faq__heading">
+        <button type="button" className="faq__question" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+          <span>{item.q}</span>
+          <svg className="faq__arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+            <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </h3>
+      <div id={id} className="faq__answer" hidden={!open}>
+        <p>{item.a.map((piece, i) => <Piece key={i} piece={piece} />)}</p>
+        {item.list && <ul>{item.list.map(line => <li key={line}>{line}</li>)}</ul>}
+      </div>
+    </li>
+  );
+}
 
 export default function Faqs() {
+  usePageTitle('FAQs | Club Impz');
   return (
-    <main className="faq-page">
-      <h1>FAQs</h1>
-      <div className="faq-list">
-        {FAQS.map((item) => (
-          <article className="faq-item" key={item.question}>
-            <h2>{item.question}</h2>
-            {item.answer}
-          </article>
-        ))}
-      </div>
-    </main>
+    <div className="faq-page">
+      <h1 className="faq-page__title">FAQs</h1>
+      <p className="faq-page__intro">Quick answers about Implingz and Club Impz.</p>
+      {FAQS.map((group, n) => (
+        <section key={group.group} className="faq-group" aria-labelledby={`faq-group-${n}`}>
+          <h2 id={`faq-group-${n}`} className="faq-group__title">{group.group}</h2>
+          <ul className="faq-group__list">
+            {group.questions.map(item => <Question key={item.q} item={item} />)}
+          </ul>
+        </section>
+      ))}
+    </div>
   );
 }

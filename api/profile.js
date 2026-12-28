@@ -1,20 +1,19 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { verifyMessage } from "viem";
-import { bioError } from "../src/lib/bio.js";
+import { bioError } from "./_lib/bio.js";
 
-const SUPABASE_URL =
-  process.env.VITE_SUPABASE_URL ||
-  process.env.SUPABASE_URL ||
-  "https://phlixtsxxuicatmrmdou.supabase.co";
+// The game's database. The website has its own (VITE_SUPABASE_URL), so never read that name here:
+// the game's sign-in and coins would look in the wrong one.
+const SUPABASE_URL = process.env.GAME_SUPABASE_URL || "https://phlixtsxxuicatmrmdou.supabase.co";
 // Server-only secret, set in Vercel. Never give it a VITE_ prefix (Vite ships those to the browser)
 // and never write it in this file.
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 
+// Everything an account holds. Only the wallet's own signed-in session may read it (see shown()).
 const PROFILE_COLS = "wallet,username,pfp_id,rank,total_impz,tier_1,tier_2,tier_3,imp_coins,imp_coin_claimed,account_age,bio,updated_at";
 // The only columns the site may save. Coins and the claim flag change only through a claim.
 const EDITABLE_COLS = ["username", "pfp_id", "bio", "total_impz", "rank", "tier_1", "tier_2", "tier_3", "account_age"];
 const WALLET = /^0x[0-9a-f]{40}$/;
-// Changing these needs a signed-in session for the wallet. The rest are stats the site syncs on load.
 const OWNER_COLS = ["username", "pfp_id", "bio"];
 // Usernames are unique (supabase/profile_accounts.sql), ignoring capitals and spaces at the ends.
 // New names must be 3-24 letters, numbers, spaces, dots, dashes or underscores. Names saved before this
@@ -22,6 +21,7 @@ const OWNER_COLS = ["username", "pfp_id", "bio"];
 const USERNAME = /^[A-Za-z0-9 ._-]{3,24}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TAKEN = "That username is taken. Please pick another.";
+const SIGN_IN_FIRST = "Sign in with your wallet to see your account.";
 const CHALLENGE_TTL_MS = 10 * 60 * 1000;
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -72,6 +72,20 @@ function sessionWallet(req) {
   } catch {
     return "";
   }
+}
+
+// 0x71c7…8976f: "0x", the next 4 characters, "…", then the last 5, as on the website.
+export function shortAddress(wallet) {
+  const text = String(wallet || "");
+  return WALLET.test(text) ? `0x${text.slice(2, 6)}…${text.slice(-5)}` : "";
+}
+
+// A row as it may leave the server: the short address in place of the wallet. No answer here holds a full
+// address, except the sign-in message, which repeats the one it was asked for so the player can check it.
+function shown(row) {
+  if (!row) return null;
+  const { wallet, ...rest } = row;
+  return { address: shortAddress(wallet), ...rest };
 }
 
 function usernameError(name) {
@@ -209,14 +223,17 @@ export default async function handler(req, res) {
     if (req.method === "GET" && url.searchParams.has("username_free")) {
       const name = String(url.searchParams.get("username_free") || "").trim();
       const problem = usernameError(name);
-      json(res, 200, { free: !problem && !(await usernameTaken(name, wallet)), error: problem || undefined });
+      // Your own name counts as free, but only once signed in: otherwise this would tell anyone which
+      // wallet a username belongs to.
+      const own = wallet && sessionWallet(req) === wallet ? wallet : "";
+      json(res, 200, { free: !problem && !(await usernameTaken(name, own)), error: problem || undefined });
       return;
     }
 
     // The signed-in wallet's own account, with its private email (the game's Profile menu).
     if (req.method === "GET" && url.searchParams.get("me") === "1") {
       if (!WALLET.test(wallet) || sessionWallet(req) !== wallet) {
-        json(res, 401, { error: "Sign in with your wallet to see your account.", needsSignature: true });
+        json(res, 401, { error: SIGN_IN_FIRST, needsSignature: true });
         return;
       }
       const [rows, email] = await Promise.all([
@@ -224,13 +241,13 @@ export default async function handler(req, res) {
         loadEmail(wallet),
       ]);
       const row = Array.isArray(rows) ? rows[0] || null : null;
-      json(res, 200, { wallet, profile: row, email });
+      json(res, 200, { profile: shown(row), email });
       return;
     }
 
     if (req.method === "GET" && url.searchParams.get("board") === "1") {
       const rows = await supabase(`profiles?select=wallet,total_impz&limit=2000`);
-      json(res, 200, rows || []);
+      json(res, 200, (rows || []).map(shown));
       return;
     }
 
@@ -238,13 +255,17 @@ export default async function handler(req, res) {
       const rows = await supabase(
         `profiles?select=wallet,username,pfp_id,rank,total_impz,tier_1,tier_2,tier_3,account_age&limit=2000`
       );
-      json(res, 200, rows || []);
+      json(res, 200, (rows || []).map(shown));
       return;
     }
 
     if (req.method === "GET" && url.searchParams.get("coins") === "1") {
       if (!WALLET.test(wallet)) {
         json(res, 400, { error: "Missing wallet" });
+        return;
+      }
+      if (sessionWallet(req) !== wallet) {
+        json(res, 401, { error: SIGN_IN_FIRST, needsSignature: true });
         return;
       }
       const [balances, profiles] = await Promise.all([
@@ -254,7 +275,6 @@ export default async function handler(req, res) {
       const balance = Array.isArray(balances) ? balances[0] : null;
       const profile = Array.isArray(profiles) ? profiles[0] : null;
       json(res, 200, {
-        wallet,
         portable_imp_coin: Number(balance?.portable_imp_coin) || 0,
         imp_coins: profile?.imp_coins == null || profile.imp_coins === "" ? "0" : String(profile.imp_coins),
         imp_coin_claimed: Boolean(profile?.imp_coin_claimed),
@@ -263,14 +283,20 @@ export default async function handler(req, res) {
     }
 
     if (req.method === "GET") {
-      if (!wallet) {
+      if (!WALLET.test(wallet)) {
         json(res, 400, { error: "Missing wallet" });
+        return;
+      }
+      // Holders' addresses are public on the blockchain. If anyone could look one up here, they could match
+      // every username to its full address, so an account is only shown to its own wallet.
+      if (sessionWallet(req) !== wallet) {
+        json(res, 401, { error: SIGN_IN_FIRST, needsSignature: true });
         return;
       }
       const rows = await supabase(
         `profiles?select=${PROFILE_COLS}&wallet=eq.${encodeURIComponent(wallet)}`
       );
-      json(res, 200, Array.isArray(rows) ? rows[0] || null : rows);
+      json(res, 200, shown(Array.isArray(rows) ? rows[0] : null));
       return;
     }
 
@@ -282,11 +308,6 @@ export default async function handler(req, res) {
         json(res, 400, { error: "Missing wallet" });
         return;
       }
-      if (fields.action === "claim-imp-coins") {
-        const row = await claimImpCoins(nextWallet);
-        json(res, 200, row);
-        return;
-      }
       if (fields.action === "sign-in") {
         const session = await signIn(nextWallet, fields.message, fields.signature);
         json(res, 200, { session });
@@ -296,14 +317,17 @@ export default async function handler(req, res) {
         json(res, 400, { error: "Missing wallet" });
         return;
       }
+      // Saving and claiming both answer with the account, so both need its own wallet signed in.
+      if (sessionWallet(req) !== nextWallet) {
+        json(res, 401, { error: "Sign in with your wallet to change your account.", needsSignature: true });
+        return;
+      }
+      if (fields.action === "claim-imp-coins") {
+        json(res, 200, shown(await claimImpCoins(nextWallet)));
+        return;
+      }
       const has = (col) => Object.prototype.hasOwnProperty.call(fields, col);
-      const signedIn = sessionWallet(req) === nextWallet;
-      // The email is private: only the wallet's own signed-in session can set it.
       if (has("email")) {
-        if (!signedIn) {
-          json(res, 401, { error: "Sign in with your wallet to change your email.", needsSignature: true });
-          return;
-        }
         const email = String(fields.email || "").trim().toLowerCase();
         if (email && (email.length > 254 || !EMAIL.test(email))) {
           json(res, 400, { error: "That email address doesn't look right." });
@@ -313,13 +337,8 @@ export default async function handler(req, res) {
       const norm = (value) => String(value ?? "").trim();
       const owned = OWNER_COLS.filter(has);
       if (owned.length) {
-        // Re-sending the stored value (the page's sync on load) needs no signature. Changing it does.
         const rows = await supabase(`profiles?select=${OWNER_COLS.join(",")}&wallet=eq.${encodeURIComponent(nextWallet)}`);
         const current = (Array.isArray(rows) ? rows[0] : null) || {};
-        if (!signedIn && owned.some((col) => norm(fields[col]) !== norm(current[col]))) {
-          json(res, 401, { error: "Sign in with your wallet to change your profile.", needsSignature: true });
-          return;
-        }
         if (has("username") && norm(fields.username) !== norm(current.username)) {
           const name = norm(fields.username);
           if (name) {
@@ -361,7 +380,7 @@ export default async function handler(req, res) {
         prefer: "resolution=merge-duplicates,return=representation",
         body: JSON.stringify(payload),
       });
-      json(res, 200, Array.isArray(rows) ? rows[0] || payload : rows);
+      json(res, 200, shown((Array.isArray(rows) && rows[0]) || payload));
       return;
     }
 
