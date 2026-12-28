@@ -57,7 +57,7 @@ This repo already runs www.impz.club, so there is no domain to move: merging to 
 
 ## Wallet linking
 
-- [ ] Get a free WalletConnect project ID at https://dashboard.reown.com, put it in `.env.local` as `VITE_WALLETCONNECT_PROJECT_ID`, and add `https://www.impz.club` (and `http://localhost:8080` for testing) to its allowed domains.
+- [ ] Turn on WalletConnect: in Vercel, add `VITE_WALLETCONNECT_PROJECT_ID` with the same value as the old site's `VITE_REOWN_PROJECT_ID` (a public ID, so no new Reown account is needed). At https://dashboard.reown.com, if that project's **Domain** list has entries, make sure `https://www.impz.club` and the preview address are on it. An empty list allows every address.
 - [ ] Set `ALLOWED_ORIGINS` for the `wallet` function to `https://www.impz.club` (same setting as the login function).
 - [ ] Try each wallet (MetaMask, Rabby, Glyph, WalletConnect) once on the real site with an empty wallet.
 - [ ] Turn on **Leaked password protection** in Supabase (Authentication, then Passwords). The security advisor asks for it.

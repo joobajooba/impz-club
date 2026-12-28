@@ -19,7 +19,9 @@ Set these on the web host (and in `.env.local` on your own computer). They are b
 | `VITE_SUPABASE_URL` | Yes: the build stops without it | Supabase address, also written into the security policy |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase public key |
 | `VITE_TURNSTILE_SITE_KEY` | Yes | Bot check on Sign Up, Log In and Forgot Password |
-| `VITE_WALLETCONNECT_PROJECT_ID` | Optional, not set yet | WalletConnect; without it, it stays out of the wallet list |
+| `VITE_WALLETCONNECT_PROJECT_ID` | Optional, not set yet | WalletConnect; without it, it stays out of the wallet list. Can reuse the value of the old `VITE_REOWN_PROJECT_ID` |
+
+On Vercel, keep the three needed values on **Preview** only until launch day. The old site's server files read `VITE_SUPABASE_URL` too, so setting it for Production before this version is live would point the game at the wrong project.
 
 `SUPABASE_SERVICE_ROLE_KEY` is also set on Vercel. It belongs to the **game's** project and only the files in `api/` read it. Leave it as it is.
 
