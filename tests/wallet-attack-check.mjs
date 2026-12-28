@@ -324,9 +324,8 @@ try {
   });
 
   console.log('Members page');
-  await check('13 to 17s can link a wallet, but the Members page never shows it; adults show only the short form', async () => {
-    const t = await startAndSign(Teen, w[4]);
-    assert.ok(linked(await call(Teen.token, { action: 'finish', ...t })));
+  await check('13 to 17s are refused a wallet; adults show only the short form', async () => {
+    assert.equal((await call(Teen.token, { action: 'start', address: w[4].address })).status, 403);
     const members = await fetch(`${URL_}/functions/v1/members`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', Origin: SITE }, body: '{"offset":0}' }).then(r => r.json());
     const text = JSON.stringify(members);
     assert.doesNotMatch(text, /0x[0-9a-f]{40}/i, 'a full address left the server');
