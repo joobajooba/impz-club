@@ -57,7 +57,7 @@ Saved only in the visitor's browser (no account needed). Defined, checked and ap
 
 | Section | What it shows |
 | --- | --- |
-| Hero | The Implingz banner picture with the title in front, and three buttons: Start Playing, Join the Community, View Collection |
+| Hero | The Implingz banner picture with the title in front, and three buttons: Start Playing, Join the Community, View Collection. These, and the two matching buttons further down, open the "Leaving Club Impz" pop-up (`src/components/LeavingDialog`) with the full address; Continue opens a new tab |
 | What is Club Impz? | A picture of a green imp and a blue imp shaking hands at sunset |
 | The Imp Collection | Nine real Imp pictures from `static/imps` (the same nine first) and a **Show more Imps** button that shows nine new random ones |
 

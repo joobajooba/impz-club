@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import clubPicture from '../assets/what_is_club_impz.webp';
+import LeavingDialog from '../components/LeavingDialog/LeavingDialog.jsx';
 import { impPicture } from '../lib/wallet.js';
 import { LINKS } from '../siteLinks.js';
 import usePageTitle from './usePageTitle.js';
 import './Home.css';
 
-// Discord and OpenSea open in a new tab, so visitors keep this page.
-const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' };
+// Where the buttons go. Each one opens the "Leaving Club Impz" pop-up first, then a new tab.
+const GAME = { name: 'the Club Impz game', href: LINKS.play };
+const DISCORD = { name: 'Discord', href: LINKS.discord };
+const OPENSEA = { name: 'OpenSea', href: LINKS.collection };
 
 // Real Impz from the collection. Every visitor first sees these nine, picked for a mix of
 // backgrounds, hair, wings, outfits and eyes.
@@ -46,15 +49,16 @@ function TraitMixer() {
 
 export default function Home() {
   usePageTitle('Club Impz');
+  const [leaving, setLeaving] = useState(null); // the link the visitor picked, shown in the pop-up first
   return (
     <div className="home">
       <section className="hero">
         <div className="hero__inner">
           <h1 className="hero__title">Club <br />Impz</h1>
           <div className="hero__buttons">
-            <a className="button button--light rounded-corners" href={LINKS.play}>Start Playing</a>
-            <a className="button button--dark rounded-corners" href={LINKS.discord} {...NEW_TAB}>Join the Community</a>
-            <a className="button button--dark rounded-corners" href={LINKS.collection} {...NEW_TAB}>View Collection</a>
+            <button type="button" className="button button--light rounded-corners" onClick={() => setLeaving(GAME)}>Start Playing</button>
+            <button type="button" className="button button--dark rounded-corners" onClick={() => setLeaving(DISCORD)}>Join the Community</button>
+            <button type="button" className="button button--dark rounded-corners" onClick={() => setLeaving(OPENSEA)}>View Collection</button>
           </div>
         </div>
       </section>
@@ -69,7 +73,7 @@ export default function Home() {
               Club Impz is a social gaming platform for the Implingz collection. It’s a place for
               the community to grow, with fun games to play, prizes to win and friends to make along the way.
             </p>
-            <a className="button button--brand rounded-corners" href={LINKS.discord} {...NEW_TAB}>Join the Community</a>
+            <button type="button" className="button button--brand rounded-corners" onClick={() => setLeaving(DISCORD)}>Join the Community</button>
           </div>
         </div>
       </section>
@@ -84,10 +88,12 @@ export default function Home() {
               brought to life as pixel art. The collection launched as a free mint on Robinhood Chain
               through OpenSea.
             </p>
-            <a className="button button--brand rounded-corners" href={LINKS.collection} {...NEW_TAB}>View Collection</a>
+            <button type="button" className="button button--brand rounded-corners" onClick={() => setLeaving(OPENSEA)}>View Collection</button>
           </div>
         </div>
       </section>
+
+      <LeavingDialog link={leaving} onClose={() => setLeaving(null)} />
     </div>
   );
 }

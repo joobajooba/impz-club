@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import usePageTitle from './usePageTitle.js';
-import Dialog from '../components/Dialog/Dialog.jsx';
+import LeavingDialog from '../components/LeavingDialog/LeavingDialog.jsx';
 import { LINKS } from '../siteLinks.js';
 import discordLogo from '../assets/logos/discord-symbol-blurple.svg';
 import openseaLogo from '../assets/logos/opensea-mark-circle-blue.svg';
@@ -44,22 +44,7 @@ export default function OfficialLinks() {
         ))}
       </ul>
 
-      <Dialog open={!!leaving} onClose={() => setLeaving(null)} labelledBy="leaving-title" className="leaving">
-        {leaving && (
-          <>
-            <h2 id="leaving-title" className="dialog__title">Leaving Club Impz</h2>
-            <p className="leaving__text">This link will take you to {leaving.name}. Do you want to continue?</p>
-            <p className="leaving__address">{leaving.href}</p>
-            <div className="leaving__buttons">
-              <button type="button" className="leaving__cancel" onClick={() => setLeaving(null)}>Cancel</button>
-              <a className="button button--brand rounded-corners leaving__continue" href={leaving.href} target="_blank" rel="noopener noreferrer"
-                onClick={() => setLeaving(null)}>
-                Continue<span className="visually-hidden"> (opens in a new tab)</span>
-              </a>
-            </div>
-          </>
-        )}
-      </Dialog>
+      <LeavingDialog link={leaving} onClose={() => setLeaving(null)} />
     </div>
   );
 }
