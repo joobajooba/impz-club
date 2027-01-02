@@ -37,7 +37,7 @@ export const TRAITS = {
 };
 
 // Traits visitors can tick. Everything else is greyed out until its 3D models exist.
-export const OPEN_TRAITS = { Body: ['Green'] };
+export const OPEN_TRAITS = { Body: ['Blue', 'Cyan', 'Green', 'Khaki', 'Pink', 'Purple', 'Red', 'Silver'] };
 
 // BEFORE LAUNCH: set this to false. It switches off the number search, which only knows the two test numbers.
 export const NUMBER_SEARCH_ON = true;

@@ -187,9 +187,9 @@ Logged-in players link **one** wallet to their account by signing a free message
 
 `/tools/3d-models` shows an Imp in 3D, with filters on the left.
 
-- **Models:** two so far, the Green Imp and a pink Imp with a flaming cap. They come from the old site's Otherside Models page, made about six times smaller for the web without changing their shape.
-- **Traits:** all 82 traits, with how many of the 2,222 Impz have each one. Only the Green body can be ticked for now. To open more, edit `OPEN_TRAITS` in `src/lib/impTraits.js`.
-- **Number search (testing only):** 1 shows the Green Imp and 2 the pink one. These are not real Imp numbers. Switch it off before launch with `NUMBER_SEARCH_ON` in `src/lib/impTraits.js`.
+- **Models:** the plain body in eight colours (Blue, Cyan, Green, Khaki, Pink, Purple, Red, Silver) and a pink Imp with a flaming cap. The Green Imp and the cap Imp come from the old site's Otherside Models page, made about six times smaller for the web without changing their shape. The other colours come from the `Body` folder of `joobajooba/Blender_Impz`: all its bodies have the same shape, so each file is `green_imp.glb` with that colour's texture.
+- **Traits:** all 82 traits, with how many of the 2,222 Impz have each one. The eight body colours with a model can be ticked. Diamond and Gold have a texture but no body file yet. If several are ticked, the last one ticked is shown. To open more, edit `OPEN_TRAITS` in `src/lib/impTraits.js`.
+- **Number search (testing only):** 1 shows the Green Imp and 2 the pink one with the cap. These are not real Imp numbers. Switch it off before launch with `NUMBER_SEARCH_ON` in `src/lib/impTraits.js`.
 - **Add a model:** put the `.glb` file in `src/assets/models/` and add it to the list in `src/lib/impModels.js`.
 - **Viewer:** `src/components/ModelViewer/`, built with Three.js. It only downloads when someone opens this page.
 - **Security rule change:** the Content-Security-Policy now also allows the site to load its own files and `blob:` pictures, because the textures are packed inside the model files. Nothing from other websites was added.
