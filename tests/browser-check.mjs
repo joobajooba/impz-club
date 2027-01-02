@@ -201,6 +201,14 @@ try {
     assert.deepEqual(found.sort(), SOON.sort());
     await go('/'); // fresh page: the next check starts tabbing from the top
   });
+  await check('News shows its banner picture, full width, right under the navbar', async () => {
+    await go('/info/news');
+    const r = await js("(async()=>{const i=document.querySelector('.news-page__banner');await i.decode();const b=i.getBoundingClientRect();return {src:i.currentSrc,w:i.naturalWidth,left:b.left,right:b.right,top:b.top,nav:document.querySelector('.card-nav__bar').getBoundingClientRect().bottom,page:document.documentElement.clientWidth,alt:i.alt}})()");
+    assert.match(r.src, /news_banner-.*\.webp/); assert.equal(r.w, 2048); assert.ok(r.alt);
+    assert.equal(r.left, 0); assert.equal(r.right, r.page);
+    assert.ok(Math.abs(r.top - r.nav) < 4, `top ${r.top}, navbar ends ${r.nav}`);
+    await go('/');
+  });
   await check('closed menu links are not in the Tab order', async () => {
     await js('document.activeElement.blur()');
     const seen = [];

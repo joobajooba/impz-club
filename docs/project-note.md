@@ -63,6 +63,7 @@ Saved only in the visitor's browser (no account needed). Defined, checked and ap
 
 - **Button addresses:** all in `src/siteLinks.js`.
 - **Banner picture:** `src/assets/homepage_banner.webp`. To change it, replace that file, or point `--hero-image` in `variables.css` at a new one.
+- **News page banner:** `src/assets/news_banner.webp`, shown by `src/pages/News.jsx` above "Coming soon!". To change it, replace that file.
 - **What is Club Impz? picture:** `src/assets/what_is_club_impz.webp`. To change it, replace that file.
 - **Heading font:** Gasoek One, free to use (Open Font License), served from our own site.
 - **Settings:** the home page follows light theme, high contrast (edges on buttons and sections), text size, easy-to-read font (which also replaces Gasoek One) and reduce motion. On phones with big text or roomy spacing, the hero buttons stack one per row.

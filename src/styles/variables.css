@@ -124,6 +124,9 @@
   --faq-radius: 10px;
   --faq-link-line: var(--brand-red); /* underline under links in answers */
 
+  /* News */
+  --news-banner-max-height: 68svh;
+
   /* Official Links */
   --link-tile-size: 140px;           /* logo squares */
   --link-tile-size-phone: 110px;
