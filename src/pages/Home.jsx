@@ -1,21 +1,22 @@
 import { useState } from 'react';
 import PixelImp, { Pixels } from '../components/PixelImp/PixelImp.jsx';
-import { PROPS, randomImp } from '../components/PixelImp/sprites.js';
+import { PROPS } from '../components/PixelImp/sprites.js';
+import { impPicture } from '../lib/wallet.js';
 import { LINKS } from '../siteLinks.js';
 import usePageTitle from './usePageTitle.js';
 import './Home.css';
 
-// The same nine imps greet every visitor; the button mixes new ones.
+// Drawn imps for the "What is Club Impz?" scene below.
 const FIRST_IMPS = [
-  { color: 'red', horns: 'tall', eyes: 'angry', mouth: 'grin', tile: 'cool' },
-  { color: 'bone', horns: 'crown', eyes: 'round', mouth: 'small', tile: 'warm' },
-  { color: 'blue', horns: 'curled', eyes: 'cyclops', mouth: 'fangs', tile: 'dusk' },
-  { color: 'violet', horns: 'stubby', eyes: 'sleepy', mouth: 'small', tile: 'cool' },
-  { color: 'orange', horns: 'curled', eyes: 'round', mouth: 'grin', tile: 'dusk' },
-  { color: 'red', horns: 'crown', eyes: 'cyclops', mouth: 'small', tile: 'warm' },
-  { color: 'blue', horns: 'tall', eyes: 'round', mouth: 'grin', tile: 'warm' },
-  { color: 'violet', horns: 'curled', eyes: 'angry', mouth: 'fangs', tile: 'cool' },
-  { color: 'bone', horns: 'stubby', eyes: 'angry', mouth: 'grin', tile: 'dusk' },
+  { color: 'red', horns: 'tall', eyes: 'angry', mouth: 'grin' },
+  { color: 'bone', horns: 'crown', eyes: 'round', mouth: 'small' },
+  { color: 'blue', horns: 'curled', eyes: 'cyclops', mouth: 'fangs' },
+  { color: 'violet', horns: 'stubby', eyes: 'sleepy', mouth: 'small' },
+  { color: 'orange', horns: 'curled', eyes: 'round', mouth: 'grin' },
+  { color: 'red', horns: 'crown', eyes: 'cyclops', mouth: 'small' },
+  { color: 'blue', horns: 'tall', eyes: 'round', mouth: 'grin' },
+  { color: 'violet', horns: 'curled', eyes: 'angry', mouth: 'fangs' },
+  { color: 'bone', horns: 'stubby', eyes: 'angry', mouth: 'grin' },
 ];
 
 // Play games, win prizes, make friends: each imp is thinking about one of them.
@@ -47,22 +48,37 @@ function ClubScene() {
   );
 }
 
+// Real Impz from the collection. Every visitor first sees these nine, picked for a mix of
+// backgrounds, hair, wings, outfits and eyes.
+const FIRST_REAL_IMPS = [1, 3, 4, 30, 59, 73, 148, 160, 783];
+const LAST_IMP = 2222;
+
+// Nine different Impz from 1 to 2,222, none of them from the nine on show now.
+function nextImps(shown) {
+  const picked = new Set();
+  while (picked.size < 9) {
+    const id = 1 + Math.floor(Math.random() * LAST_IMP);
+    if (!shown.includes(id)) picked.add(id);
+  }
+  return [...picked];
+}
+
 function TraitMixer() {
-  const [imps, setImps] = useState(FIRST_IMPS);
+  const [imps, setImps] = useState(FIRST_REAL_IMPS);
   return (
     <div className="mixer">
-      <div className="mixer__grid" role="img" aria-label="Nine pixel imps with different colours, horns, eyes and mouths">
-        {imps.map((imp, index) => (
-          <svg key={index} className={`mixer__tile mixer__tile--${imp.tile} rounded-corners`} viewBox="-2 -2 20 18" shapeRendering="crispEdges">
-            <PixelImp imp={imp} />
-          </svg>
+      <ul className="mixer__grid" aria-label="Nine Impz from the collection">
+        {imps.map(id => (
+          <li key={id}>
+            <img className="mixer__tile rounded-corners" src={impPicture(id)} alt={`Imp #${id}`} width="64" height="64" />
+          </li>
         ))}
-      </div>
+      </ul>
       <div className="mixer__bar">
-        <button type="button" className="button button--dark rounded-corners" onClick={() => setImps(imps.map(randomImp))}>
-          Mix the traits
+        <button type="button" className="button button--dark rounded-corners" onClick={() => setImps(nextImps(imps))}>
+          Show more Imps
         </button>
-        <p className="mixer__note">These imps are just for fun. The real ones live on OpenSea.</p>
+        <p className="mixer__note">These are real Imps from the collection of 2,222.</p>
       </div>
     </div>
   );

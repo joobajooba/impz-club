@@ -59,7 +59,7 @@ Saved only in the visitor's browser (no account needed). Defined, checked and ap
 | --- | --- |
 | Hero | The Implingz banner picture with the title in front, and three buttons: Start Playing, Join the Community, View Collection |
 | What is Club Impz? | Three pixel imps thinking about games, prizes and friends |
-| The Imp Collection | Nine pixel imps and a **Mix the traits** button |
+| The Imp Collection | Nine real Imp pictures from `static/imps` (the same nine first) and a **Show more Imps** button that shows nine new random ones |
 
 - **Button addresses:** all in `src/siteLinks.js`.
 - **Banner picture:** `src/assets/homepage_banner.webp`. To change it, replace that file, or point `--hero-image` in `variables.css` at a new one.

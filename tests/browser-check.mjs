@@ -403,12 +403,27 @@ try {
       const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e.contains(hit)})`);
     assert.deepEqual(front, [true, true, true, true]);
   });
-  await check('"Mix the traits" draws nine new imps', async () => {
-    const grid = "document.querySelector('.mixer__grid').innerHTML";
-    const before = await js(grid);
-    await js("document.querySelector('.mixer button').click()"); await sleep(100);
-    assert.notEqual(await js(grid), before);
-    assert.equal(await js("document.querySelectorAll('.mixer__tile').length"), 9);
+  await check('"Show more Imps": nine real pictures, the same first nine, then nine new ones each press', async () => {
+    const shown = () => js("[...document.querySelectorAll('.mixer__tile')].map(i=>i.alt)");
+    const first = await shown();
+    assert.deepEqual(first, [1, 3, 4, 30, 59, 73, 148, 160, 783].map(n => `Imp #${n}`));
+    assert.equal(await js("document.querySelector('.mixer__grid').tagName+' '+document.querySelector('.mixer__grid').getAttribute('aria-label')"), 'UL Nine Impz from the collection');
+    assert.equal(await js("document.querySelector('.mixer button').textContent"), 'Show more Imps');
+    assert.equal(await js("document.querySelector('.mixer__note').textContent"), 'These are real Imps from the collection of 2,222.');
+    let before = first;
+    for (let press = 0; press < 20; press++) {
+      await js("document.querySelector('.mixer button').click()"); await sleep(30);
+      const now = await shown();
+      assert.equal(now.length, 9); assert.equal(new Set(now).size, 9, 'a repeat in the grid');
+      assert.ok(now.every(a => !before.includes(a)), 'an Imp from the previous nine');
+      assert.ok(now.every(a => { const n = +a.slice(5); return Number.isInteger(n) && n >= 1 && n <= 2222; }), now.join());
+      before = now;
+    }
+    await sleep(500);
+    const tiles = await js(`[...document.querySelectorAll('.mixer__tile')].map(i=>{const r=i.getBoundingClientRect(),c=getComputedStyle(i);
+      return {loaded:i.complete&&i.naturalWidth===64,square:Math.abs(r.width-r.height)<1,px:c.imageRendering,radius:c.borderRadius}})`);
+    assert.ok(tiles.every(t => t.loaded && t.square && t.px === 'pixelated' && t.radius !== '0px'), JSON.stringify(tiles[0]));
+    assert.equal(await js("getComputedStyle(document.querySelector('.mixer__tile')).aspectRatio"), '1 / 1', 'keeps its square before the picture loads');
   });
   await check('home page never scrolls sideways (320, 390, 820, 1440, 3440px)', async () => {
     for (const w of [320, 390, 820, 1440, 3440]) {
