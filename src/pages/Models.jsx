@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowDown01Icon, Search01Icon } from '@hugeicons/core-free-icons';
+import { Search01Icon } from '@hugeicons/core-free-icons';
+import TraitGroup from '../components/TraitGroup/TraitGroup.jsx';
 import usePageTitle from './usePageTitle.js';
 import { NUMBER_SEARCH_ON, OPEN_TRAITS, TRAITS } from '../lib/impTraits.js';
 import { findModels } from '../lib/impModels.js';
@@ -8,32 +9,6 @@ import './Models.css';
 
 // The 3D code is large, so it only downloads when someone opens this page.
 const ModelViewer = lazy(() => import('../components/ModelViewer/ModelViewer.jsx'));
-
-function TraitGroup({ group, picked, onToggle }) {
-  return (
-    <details className="models__group" open={group === 'Body'}>
-      <summary>
-        {group}
-        <span className="models__group-size">{TRAITS[group].length}</span>
-        <HugeiconsIcon icon={ArrowDown01Icon} size={18} aria-hidden="true" />
-      </summary>
-      <ul>
-        {TRAITS[group].map(([name, count]) => {
-          const open = OPEN_TRAITS[group]?.includes(name) ?? false;
-          return (
-            <li key={name}>
-              <label className="models__trait" data-off={!open || undefined}>
-                <input type="checkbox" disabled={!open} checked={picked.includes(name)} onChange={() => onToggle(group, name)} />
-                <span>{name}</span>
-                <span className="models__count">{count.toLocaleString()}</span>
-              </label>
-            </li>
-          );
-        })}
-      </ul>
-    </details>
-  );
-}
 
 export default function Models() {
   usePageTitle('3D Models | Club Impz');
@@ -71,7 +46,7 @@ export default function Models() {
           </button>
         </div>
         <div id="imp-traits" className="models__traits" data-open={traitsOpen || undefined}>
-          {Object.keys(TRAITS).map(group => <TraitGroup key={group} group={group} picked={picked[group] ?? []} onToggle={toggle} />)}
+          {Object.keys(TRAITS).map(group => <TraitGroup key={group} group={group} picked={picked[group] ?? []} onToggle={toggle} isOpen={name => OPEN_TRAITS[group]?.includes(name) ?? false} />)}
         </div>
       </aside>
 

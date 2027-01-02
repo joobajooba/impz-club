@@ -189,8 +189,8 @@ try {
     assert.ok(!PAGES.some(p => p.label === 'Official Discord Server'), 'still has a blank page');
     await go('/'); // fresh page: the next check starts tabbing from the top
   });
-  await check('the 12 pages that are not built yet show their name and "Coming soon!"; no other menu page does', async () => {
-    const SOON = ['News', 'Imp Customisation', 'Implingz Collection', 'Imp Coin Market', 'Hall of Fame', 'Previous Events',
+  await check('the 11 pages that are not built yet show their name and "Coming soon!"; no other menu page does', async () => {
+    const SOON = ['News', 'Imp Customisation', 'Imp Coin Market', 'Hall of Fame', 'Previous Events',
       'Official Store', 'Imp Coin Vendor', 'Mail Us', 'Planet XYZ', 'Imp Races/Biomes', 'Imp Characters'];
     const found = [];
     for (const page of PAGES) {
@@ -1475,6 +1475,65 @@ try {
     assert.equal(await spinText(), 'Spin', 'Reduce motion did not stop the spin');
     await go('/tools/3d-models'); await viewer();
     assert.equal(await spinText(), 'Spin', 'spins on load with Reduce motion on');
+  } finally { await js('ClubSettings.reset()'); await size(1440); } });
+
+  console.log('Implingz Collection page');
+  const IMPS = JSON.parse(readFileSync('api/metadata/traits.json', 'utf8')); // what OpenSea shows
+  const shownImps = () => js("[...document.querySelectorAll('.collection__imp')].map(b=>Number(b.dataset.id))");
+  const findImp = async text => {
+    await js("document.querySelector('#collection-number').focus();document.querySelector('#collection-number').select()");
+    if (text) await send('Input.insertText', { text }); else await key('Backspace', 'Backspace', 8);
+    await sleep(400);
+  };
+  const tickTrait = async (group, name) => {
+    await js(`[...document.querySelectorAll('.models__group')].find(g=>g.querySelector('summary').textContent.startsWith('${group}')).querySelectorAll('.models__trait').forEach(l=>{if(l.children[1].textContent==='${name}')l.querySelector('input').click()})`);
+    await sleep(400);
+  };
+  await check('all 2,222 Impz are listed in order, each with a picture file, and only nearby pictures download', async () => {
+    await size(1440); await go('/tools/implingz-collection'); await sleep(500);
+    assert.deepEqual(await shownImps(), Array.from({ length: 2222 }, (_, i) => i + 1));
+    assert.ok(Array.from({ length: 2222 }, (_, i) => `${i + 1}.png`).every(f => readdirSync('dist/imps').includes(f)));
+    const early = await js("performance.getEntriesByType('resource').filter(r=>r.name.includes('/imps/')).length");
+    assert.ok(early > 0 && early < 600, `${early} pictures downloaded at once`);
+    await js("document.querySelector('.collection__imp[data-id=\"2222\"]').scrollIntoView()"); await sleep(800);
+    assert.ok(await js("document.querySelector('.collection__imp[data-id=\"2222\"] img').naturalWidth") === 64, 'the last picture did not load');
+    assert.deepEqual(await js('window.__csp'), []);
+  });
+  await check('collection search and traits work together, and Clear all brings everything back', async () => {
+    await findImp('222');
+    assert.deepEqual(await shownImps(), [222, 2220, 2221, 2222]);
+    await findImp('abc'); assert.equal(await js("document.querySelector('#collection-number').value"), '');
+    await findImp('');
+    const ids = test => IMPS.flatMap((t, i) => (test(t) ? [i + 1] : []));
+    await tickTrait('Body', 'Gold');
+    assert.deepEqual(await shownImps(), ids(t => t[1] === 'Gold'));
+    await tickTrait('Body', 'Diamond');
+    assert.deepEqual(await shownImps(), ids(t => ['Gold', 'Diamond'].includes(t[1])));
+    await tickTrait('Tier', 'Tier 1');
+    const both = ids(t => ['Gold', 'Diamond'].includes(t[1]) && t[6] === 'Tier 1');
+    assert.deepEqual(await shownImps(), both);
+    assert.match(await js("document.querySelector('.collection__total').textContent"), new RegExp(`^${both.length} `));
+    await findImp('9999'); assert.match(await js("document.querySelector('.collection__empty').textContent"), /No Impz match/);
+    await js("document.querySelector('.models__clear').click()"); await sleep(600);
+    assert.equal((await shownImps()).length, 2222);
+  });
+  await check('choosing an Imp shows its big picture and its traits; Escape closes it', async () => {
+    await js("document.querySelector('.collection__imp[data-id=\"1\"]').focus()"); await key('Enter', 'Enter', 13); await sleep(400);
+    const r = await js("(()=>{const d=document.querySelector('dialog[open]');return {title:d.querySelector('h2').textContent,src:d.querySelector('img').getAttribute('src'),traits:[...d.querySelectorAll('dd')].map(e=>e.textContent)}})()");
+    assert.deepEqual(r, { title: 'IMPLINGZ #1', src: '/imps/1.png', traits: IMPS[0] });
+    await key('Escape', 'Escape', 27); await sleep(300);
+    assert.equal(await js("!!document.querySelector('dialog[open]')"), false);
+    assert.equal(await js('document.activeElement.dataset.id'), '1', 'focus was lost');
+  });
+  await check('the collection fits every width, also with big roomy text', async () => { try {
+    for (const big of [false, true]) {
+      if (big) await js("ClubSettings.set('textSize','xlarge');ClubSettings.set('spacing','roomy')");
+      for (const width of [320, 390, 761, 1024, 2560]) {
+        await size(width, 900, width < 800); await sleep(200);
+        assert.ok(await js('document.documentElement.scrollWidth <= innerWidth'), `${width}px scrolls sideways${big ? ' with big text' : ''}`);
+        assert.ok(await js("new Set([...document.querySelectorAll('.collection__imp')].slice(0,20).map(b=>b.getBoundingClientRect().left)).size") >= 2, `${width}px: only one column`);
+      }
+    }
   } finally { await js('ClubSettings.reset()'); await size(1440); } });
 
   console.log('Touch, keyboard, reduced motion');

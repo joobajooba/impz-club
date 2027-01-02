@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router';
 import CardNav from './components/CardNav/CardNav.jsx';
 import Home from './pages/Home.jsx';
@@ -18,7 +18,15 @@ import Profile from './pages/Profile.jsx';
 import LegalPage from './pages/LegalPage.jsx';
 import termsText from './legal/terms.md?raw';
 import privacyText from './legal/privacy-policy.md?raw';
+import usePageTitle from './pages/usePageTitle.js';
 import { PAGES } from './siteMap.js';
+
+// Holds the traits of all 2,222 Impz, so it only downloads when someone opens this page.
+const ImpCollection = lazy(() => import('./pages/ImpCollection.jsx'));
+function ImpCollectionPage() {
+  usePageTitle('Implingz Collection | Club Impz'); // set here, so the tab is right while the page downloads
+  return <Suspense fallback={null}><ImpCollection /></Suspense>;
+}
 
 // Menu pages that have been built; the rest say "Coming soon!" for now.
 const BUILT = {
@@ -28,6 +36,7 @@ const BUILT = {
   '/info/meet-the-team': <MeetTheTeam />,
   '/info/official-links': <OfficialLinks />,
   '/tools/3d-models': <Models />,
+  '/tools/implingz-collection': <ImpCollectionPage />,
 };
 
 export default function App() {
