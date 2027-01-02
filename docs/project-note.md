@@ -58,12 +58,12 @@ Saved only in the visitor's browser (no account needed). Defined, checked and ap
 | Section | What it shows |
 | --- | --- |
 | Hero | The Implingz banner picture with the title in front, and three buttons: Start Playing, Join the Community, View Collection |
-| What is Club Impz? | Three pixel imps thinking about games, prizes and friends |
+| What is Club Impz? | A picture of a green imp and a blue imp shaking hands at sunset |
 | The Imp Collection | Nine real Imp pictures from `static/imps` (the same nine first) and a **Show more Imps** button that shows nine new random ones |
 
 - **Button addresses:** all in `src/siteLinks.js`.
 - **Banner picture:** `src/assets/homepage_banner.webp`. To change it, replace that file, or point `--hero-image` in `variables.css` at a new one.
-- **Pixel imps:** stand-ins drawn in `src/components/PixelImp/sprites.js`, not real Implingz.
+- **What is Club Impz? picture:** `src/assets/what_is_club_impz.webp`. To change it, replace that file.
 - **Heading font:** Gasoek One, free to use (Open Font License), served from our own site.
 - **Settings:** the home page follows light theme, high contrast (edges on buttons and sections), text size, easy-to-read font (which also replaces Gasoek One) and reduce motion. On phones with big text or roomy spacing, the hero buttons stack one per row.
 
