@@ -118,13 +118,11 @@
 .scene__thought--heart { animation-delay: -1.6s; }
 @keyframes bob { 50% { transform: translateY(1px); } }
 
-/* --- Trait mixer ---------------------------------------------------------- */
+/* --- Real Impz grid -------------------------------------------------------- */
 
-.mixer__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 1.2vw, 14px); }
-.mixer__tile { display: block; width: 100%; }
-.mixer__tile--warm { background: var(--imp-tile-warm); }
-.mixer__tile--cool { background: var(--imp-tile-cool); }
-.mixer__tile--dusk { background: var(--imp-tile-dusk); }
+.mixer__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 1.2vw, 14px); margin: 0; padding: 0; list-style: none; }
+/* Square and filled with a dark tile while the picture loads, so nothing jumps. */
+.mixer__tile { display: block; width: 100%; height: auto; aspect-ratio: 1; background: var(--imp-tile); image-rendering: pixelated; }
 
 .mixer__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 20px; }
 .mixer__bar .button { flex: none; }
@@ -145,7 +143,8 @@
   .hero__buttons { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 10px; } /* main button on top, two below */
   .hero__buttons .button { min-height: 48px; padding: 8px 10px; font-size: 1rem; }
   .hero__buttons .button:first-child { grid-column: 1 / -1; font-size: 1.2rem; }
-  .section__text .button { width: 100%; }
+  .section__text .button,
+  .mixer__bar .button { width: 100%; }
 }
 
 /* --- Settings ---------------------------------------------------------- */

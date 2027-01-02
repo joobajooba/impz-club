@@ -36,13 +36,6 @@ const MOUTHS = {
   small: { 11: '......pp' },
 };
 
-export const TRAITS = {
-  color: ['red', 'blue', 'violet', 'orange', 'bone'],
-  horns: Object.keys(HORNS),
-  eyes: Object.keys(EYES),
-  mouth: Object.keys(MOUTHS),
-  tile: ['warm', 'cool', 'dusk'],
-};
 
 export const PROPS = {
   gamepad: ['.ppppppp.', 'ppwpppppp', 'pwwwprprp', 'ppwpppppp', 'ppp...ppp', 'pp.....pp'],
@@ -64,7 +57,3 @@ export function impRows({ horns, eyes, mouth }) {
     return [...half, ...half.toReversed()].join('');
   });
 }
-
-const pick = list => list[Math.floor(Math.random() * list.length)];
-export const randomImp = () =>
-  Object.fromEntries(Object.entries(TRAITS).map(([trait, options]) => [trait, pick(options)]));
