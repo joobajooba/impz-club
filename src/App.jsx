@@ -9,6 +9,7 @@ import OfficialLinks from './pages/OfficialLinks.jsx';
 import Members from './pages/Members.jsx';
 import MeetTheTeam from './pages/MeetTheTeam.jsx';
 import Models from './pages/Models.jsx';
+import News from './pages/News.jsx';
 import NotFound from './pages/NotFound.jsx';
 import SignUp from './pages/SignUp.jsx';
 import LogIn from './pages/LogIn.jsx';
@@ -20,12 +21,13 @@ import termsText from './legal/terms.md?raw';
 import privacyText from './legal/privacy-policy.md?raw';
 import { PAGES } from './siteMap.js';
 
-// Menu pages that have been built; the rest say "Coming soon!" for now.
+// Menu pages with their own layout; the rest say "Coming soon!" for now.
 const BUILT = {
   '/community/club-calendar': <ClubCalendar />,
   '/community/members': <Members />,
   '/info/faqs': <Faqs />,
   '/info/meet-the-team': <MeetTheTeam />,
+  '/info/news': <News />,
   '/info/official-links': <OfficialLinks />,
   '/tools/3d-models': <Models />,
 };

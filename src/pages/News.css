@@ -1,0 +1,13 @@
+/* News. Colours and sizes come from variables.css ("News" block). */
+
+/* Full width. On very wide or short screens the bottom is trimmed, never the imp's horns. */
+.news-page__banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: var(--news-banner-max-height);
+  object-fit: cover;
+  object-position: top;
+}
+
+.news-page .coming-soon { min-height: 0; } /* sits just under the banner, not mid-screen */
