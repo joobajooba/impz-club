@@ -1,0 +1,62 @@
+/* Implingz Collection: the filter bar from Models.css stays in place while the pictures scroll with the page. */
+.collection { height: auto; align-items: start; }
+.collection .models__filters {
+  position: sticky;
+  top: calc(var(--navbar-full) + 20px);
+  height: calc(100dvh - var(--navbar-full) - 44px);
+  min-height: 0;
+}
+
+.collection__total { margin: 0 0 14px; font-weight: 600; }
+.collection__empty { margin: 0; padding: 64px 24px; text-align: center; color: var(--color-muted); }
+
+.collection__grid {
+  --picture: var(--collection-picture);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--picture));
+  justify-content: space-between;
+  gap: var(--collection-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.collection__imp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 8px;
+  width: 100%;
+  padding: 0 0 10px;
+  border: 0;
+  border-radius: var(--corner-radius);
+  background: var(--color-card);
+  box-shadow: inset 0 0 0 1px var(--outline-color);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  overflow: hidden;
+  cursor: pointer;
+}
+.collection__imp:hover { background: var(--color-card-hover); }
+.collection__imp:focus-visible { outline: 3px solid var(--focus-color); outline-offset: 2px; }
+.collection__imp img, .collection__big { display: block; height: auto; aspect-ratio: 1; image-rendering: pixelated; }
+.collection__imp img { width: 100%; margin-bottom: 8px; }
+.collection__name { padding-left: 10px; font-weight: 700; font-size: 0.9375rem; }
+.collection__tier { padding: 0 10px; color: var(--color-muted); font-size: 0.8125rem; }
+
+.collection__big { width: min(var(--collection-picture-big), 100%); margin: 0 auto 18px; border-radius: var(--corner-radius); }
+.collection__traits { margin: 0; }
+.collection__traits div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 8px 0; border-top: 1px solid var(--separator); }
+.collection__traits dt { color: var(--color-muted); }
+.collection__traits dd { margin: 0; font-weight: 600; }
+
+@media (max-width: 1100px) { .collection__grid { --picture: var(--collection-picture-small); } }
+
+/* Phones and small tablets: filters on top, then as many pictures across as fit. */
+@media (max-width: 760px) {
+  .collection .models__filters { position: static; height: auto; }
+  .collection__grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+  .collection__name { font-size: 0.875rem; }
+}

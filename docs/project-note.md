@@ -194,6 +194,15 @@ Logged-in players link **one** wallet to their account by signing a free message
 - **Viewer:** `src/components/ModelViewer/`, built with Three.js. It only downloads when someone opens this page.
 - **Security rule change:** the Content-Security-Policy now also allows the site to load its own files and `blob:` pictures, because the textures are packed inside the model files. Nothing from other websites was added.
 
+## Implingz Collection page
+
+`/tools/implingz-collection` shows all 2,222 Impz, with a number search and trait filters on the left. Choosing one opens its big picture and its traits.
+
+- **Pictures:** `static/imps/<number>.png`, the same files as the profile pictures. They are 64 x 64, one pixel per block of the art, and the browser enlarges them without blur. They match the 640 x 640 originals on j00ba.xyz exactly. Each one only downloads when it is nearly on screen.
+- **Traits:** read from `api/metadata/traits.json`, the same file OpenSea gets its traits from, so the two can never disagree.
+- **Filters:** ticks in one group mean "any of these"; ticks in different groups must all match.
+- **Nothing outside:** the page does not use OpenSea, IPFS or the blockchain.
+
 ## Colours
 
 | Name | Value | Used for |

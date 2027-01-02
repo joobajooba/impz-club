@@ -54,6 +54,12 @@
 
   --models-filters: clamp(250px, 22vw, 340px); /* 3D Models: width of the filter bar */
 
+  /* Implingz Collection */
+  --collection-picture: 192px;       /* the imps are 64 blocks wide: 3 screen pixels a block, so they stay even */
+  --collection-picture-small: 128px; /* 2 a block, for narrower screens */
+  --collection-picture-big: 320px;   /* 5 a block, in the pop-up */
+  --collection-gap: 16px;
+
   --menu-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --switch-off: #52525B;
   --slider-fill: #FFFFFF;  /* volume slider: filled part and handle */
