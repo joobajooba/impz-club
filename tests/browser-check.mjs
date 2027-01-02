@@ -1462,13 +1462,22 @@ try {
     if (text) await send('Input.insertText', { text }); else await key('Backspace', 'Backspace', 8);
     await sleep(100);
   };
-  const greenBox = "[...document.querySelectorAll('.models__trait')].find(l=>l.textContent.startsWith('Green')).querySelector('input')";
-  await check('all traits are listed and only the Green body can be ticked', async () => {
+  const bodyBox = name => `[...document.querySelectorAll('.models__trait')].find(l=>l.textContent.startsWith('${name}')).querySelector('input')`;
+  const greenBox = bodyBox('Green');
+  const bodies = ['Blue', 'Cyan', 'Green', 'Khaki', 'Pink', 'Purple', 'Red', 'Silver'];
+  await check('all traits are listed and only the bodies with a 3D model can be ticked', async () => {
     await size(1440); await go('/tools/3d-models');
     assert.match(await viewer(), /Green Imp/);
     assert.equal(await js("document.querySelectorAll('.models__trait').length"), Object.values(TRAITS).flat().length);
-    assert.deepEqual(await js("[...document.querySelectorAll('.models__trait input:enabled')].map(i=>i.nextSibling.textContent)"), ['Green']);
+    assert.deepEqual(await js("[...document.querySelectorAll('.models__trait input:enabled')].map(i=>i.nextSibling.textContent)"), bodies);
     for (const [group, traits] of Object.entries(TRAITS)) assert.equal(traits.reduce((sum, t) => sum + t[1], 0), 2222, group);
+  });
+  await check('each body filter shows its own Imp, the last tick wins, and unticking goes back', async () => {
+    const pick = async name => { await js(`${bodyBox(name)}.click()`); await sleep(100); return viewer(); };
+    for (const name of bodies) assert.match(await pick(name), new RegExp(`: ${name} Imp with cream horns`));
+    assert.match(await pick('Silver'), /: Red Imp/);
+    await js("document.querySelector('.models__clear').click()"); await sleep(100);
+    assert.match(await viewer(), /: Green Imp/);
   });
   if (NUMBER_SEARCH_ON) {
     await check('number search: 2 shows the other Imp, 1 the green one, 3 nothing; letters are ignored', async () => {
