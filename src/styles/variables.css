@@ -68,7 +68,6 @@
   /* Page sections */
   --font-display: "Gasoek One", Impact, "Arial Black", sans-serif; /* chunky, like the logo's letters */
   --hero-image: url("../assets/homepage_banner.webp"); /* the big picture at the top of the home page */
-  --scene-image: url("../assets/pixel_gradient.png");  /* behind the three pixel imps */
   --hero-height: calc(clamp(460px, 68svh, 720px) - 84px); /* below the navbar */
   --hero-height-phone: calc(210px + 41.5vw);
   --page-width: 1240px;
@@ -84,17 +83,7 @@
 
   /* Pixel imps */
   --imp-red: #F12F38;
-  --imp-red-shade: #A81C2C;
-  --imp-blue: #2356F6;
-  --imp-blue-shade: #1737A8;
   --imp-violet: #A23FC4;
-  --imp-violet-shade: #6B2389;
-  --imp-orange: #FF8A3D;
-  --imp-orange-shade: #B9501A;
-  --imp-bone: #F1E6D8;
-  --imp-bone-shade: #A99C90;
-  --imp-horn: #FFD9A0;
-  --imp-white: #FFFFFF;
   --imp-tile: #1B2550;
   --prize-gold: #F2A900;
 

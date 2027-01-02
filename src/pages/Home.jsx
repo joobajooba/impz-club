@@ -1,52 +1,12 @@
 import { useState } from 'react';
-import PixelImp, { Pixels } from '../components/PixelImp/PixelImp.jsx';
-import { PROPS } from '../components/PixelImp/sprites.js';
+import clubPicture from '../assets/what_is_club_impz.webp';
 import { impPicture } from '../lib/wallet.js';
 import { LINKS } from '../siteLinks.js';
 import usePageTitle from './usePageTitle.js';
 import './Home.css';
 
-// Drawn imps for the "What is Club Impz?" scene below.
-const FIRST_IMPS = [
-  { color: 'red', horns: 'tall', eyes: 'angry', mouth: 'grin' },
-  { color: 'bone', horns: 'crown', eyes: 'round', mouth: 'small' },
-  { color: 'blue', horns: 'curled', eyes: 'cyclops', mouth: 'fangs' },
-  { color: 'violet', horns: 'stubby', eyes: 'sleepy', mouth: 'small' },
-  { color: 'orange', horns: 'curled', eyes: 'round', mouth: 'grin' },
-  { color: 'red', horns: 'crown', eyes: 'cyclops', mouth: 'small' },
-  { color: 'blue', horns: 'tall', eyes: 'round', mouth: 'grin' },
-  { color: 'violet', horns: 'curled', eyes: 'angry', mouth: 'fangs' },
-  { color: 'bone', horns: 'stubby', eyes: 'angry', mouth: 'grin' },
-];
-
-// Play games, win prizes, make friends: each imp is thinking about one of them.
-const CLUB_IMPS = [
-  { imp: FIRST_IMPS[6], thought: 'gamepad', x: 3, bubbleY: 14 },
-  { imp: FIRST_IMPS[8], thought: 'trophy', x: 24, bubbleY: 11 },
-  { imp: FIRST_IMPS[0], thought: 'heart', x: 45, bubbleY: 15 },
-];
-
 // Discord and OpenSea open in a new tab, so visitors keep this page.
 const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' };
-
-function ClubScene() {
-  return (
-    <svg className="scene rounded-corners" viewBox="0 4 64 44" shapeRendering="crispEdges" role="img"
-      aria-label="Three pixel imps thinking about games, a trophy and a heart">
-      {CLUB_IMPS.map(({ imp, thought, x, bubbleY }) => (
-        <g key={thought}>
-          <g transform={`translate(${x} 32)`}><PixelImp imp={imp} /></g>
-          <g className={`scene__thought scene__thought--${thought}`}>
-            <g transform={`translate(${x + 1} ${bubbleY})`}>
-              <path className="scene__bubble" d="M1 0H13V1H14V11H13V12H8V14H6V12H1V11H0V1H1Z" />
-              <g transform={`translate(2.5 ${(12 - PROPS[thought].length) / 2})`}><Pixels rows={PROPS[thought]} /></g>
-            </g>
-          </g>
-        </g>
-      ))}
-    </svg>
-  );
-}
 
 // Real Impz from the collection. Every visitor first sees these nine, picked for a mix of
 // backgrounds, hair, wings, outfits and eyes.
@@ -101,7 +61,8 @@ export default function Home() {
 
       <section className="section" aria-labelledby="about-title">
         <div className="section__inner">
-          <ClubScene />
+          <img className="club-picture rounded-corners" src={clubPicture} width="1672" height="941"
+            alt="A green imp and a blue imp shaking hands at sunset" />
           <div className="section__text">
             <h2 id="about-title">What is Club Impz?</h2>
             <p>

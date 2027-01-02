@@ -103,20 +103,9 @@
   text-wrap: pretty;
 }
 
-/* --- Club scene ---------------------------------------------------------- */
+/* --- Club picture -------------------------------------------------------- */
 
-.scene {
-  display: block;
-  width: 100%;
-  background: var(--scene-image) center / cover;
-  image-rendering: pixelated;
-}
-
-.scene__bubble { fill: var(--imp-white); }
-.scene__thought { animation: bob 2.4s steps(1) infinite; } /* jumps a whole pixel, like an old game */
-.scene__thought--trophy { animation-delay: -0.8s; }
-.scene__thought--heart { animation-delay: -1.6s; }
-@keyframes bob { 50% { transform: translateY(1px); } }
+.club-picture { display: block; width: 100%; height: auto; }
 
 /* --- Real Impz grid -------------------------------------------------------- */
 
@@ -160,6 +149,5 @@
 /* The easy-to-read font is lighter than the chunky heading font, so it goes bold. */
 :root[data-easy-font='on'] :is(.hero__title, .section h2, .button) { font-weight: 700; }
 
-/* Reduce motion (site setting, which starts as the device's): no lifting buttons, no bobbing. */
+/* Reduce motion (site setting, which starts as the device's): no lifting buttons. */
 :root[data-motion='reduce'] .button:is(:hover, :active) { translate: none; }
-:root[data-motion='reduce'] .scene__thought { animation: none; }

@@ -132,15 +132,14 @@ try {
     assert.doesNotMatch(PREVIEW_HEADERS['Content-Security-Policy'], /\*|pulse\.walletconnect|web3modal|unsafe/);
     assert.equal(PREVIEW_HEADERS['Cross-Origin-Opener-Policy'], 'same-origin-allow-popups');
   });
-  await check('smooth corners: buttons and pictures are rounded, nothing is cut, focus ring sits outside; imps stay pixel art', async () => {
+  await check('smooth corners: buttons and pictures are rounded, nothing is cut, focus ring sits outside', async () => {
     await size(1440); await go('/');
     const r = await js(`(()=>{const rule=sel=>[...document.styleSheets].flatMap(s=>[...s.cssRules]).find(x=>x.selectorText===sel)?.style;
-      const b=getComputedStyle(document.querySelector('.button')),sc=getComputedStyle(document.querySelector('.scene'));
-      return {radius:b.borderRadius,clip:b.clipPath,sceneRadius:sc.borderRadius,sceneClip:sc.clipPath,pixelated:sc.imageRendering,
-        crisp:document.querySelector('.scene').getAttribute('shape-rendering'),offset:rule('.button:focus-visible')?.outlineOffset,
+      const b=getComputedStyle(document.querySelector('.button')),sc=getComputedStyle(document.querySelector('.club-picture'));
+      return {radius:b.borderRadius,clip:b.clipPath,pictureRadius:sc.borderRadius,pictureClip:sc.clipPath,offset:rule('.button:focus-visible')?.outlineOffset,
         cornerVar:getComputedStyle(document.documentElement).getPropertyValue('--corner-radius').trim(),
         old:[...document.querySelectorAll('.pixel-corners')].length+[...document.styleSheets].flatMap(s=>[...s.cssRules]).filter(x=>/polygon\\(/.test(x.cssText)).length}})()`);
-    assert.deepEqual(r, { radius: '8px', clip: 'none', sceneRadius: '8px', sceneClip: 'none', pixelated: 'pixelated', crisp: 'crispEdges', offset: '3px', cornerVar: '8px', old: 0 });
+    assert.deepEqual(r, { radius: '8px', clip: 'none', pictureRadius: '8px', pictureClip: 'none', offset: '3px', cornerVar: '8px', old: 0 });
   });
 
   await size(1440);
@@ -397,6 +396,11 @@ try {
     assert.ok(await js("performance.getEntriesByType('resource').some(r=>/homepage_banner-.*webp/.test(r.name))"));
     assert.deepEqual(await js('window.__csp'), []);
   });
+  await check('"What is Club Impz?" picture loads whole, in its own shape', async () => {
+    const r = await js("(async()=>{const i=document.querySelector('.club-picture');await i.decode();const b=i.getBoundingClientRect();return {src:i.currentSrc,w:i.naturalWidth,shape:b.width/b.height,alt:i.alt}})()");
+    assert.match(r.src, /what_is_club_impz-.*\.webp/); assert.equal(r.w, 1672);
+    assert.ok(Math.abs(r.shape - 1672 / 941) < 0.01, `shape ${r.shape}`); assert.ok(r.alt);
+  });
   await check('banner picture behind the Club Impz title and the three buttons', async () => {
     assert.match(await js("getComputedStyle(document.querySelector('.hero')).backgroundImage"), /homepage_banner-.*\.webp/);
     const front = await js(`[...document.querySelectorAll('.hero__title, .hero__buttons .button')].map(e=>{const r=e.getBoundingClientRect();
@@ -435,16 +439,15 @@ try {
   await check('home page follows the settings: light, high contrast, easy font, reduce motion, big text on phones', async () => {
     await size(1440); await go('/');
     const look = () => js(`({band:getComputedStyle(document.querySelector('.section')).backgroundColor,text:getComputedStyle(document.querySelector('.section h2')).color,
-      font:getComputedStyle(document.querySelector('.section h2')).fontFamily,edge:getComputedStyle(document.querySelector('.button--dark')).boxShadow,
-      bob:getComputedStyle(document.querySelector('.scene__thought')).animationName})`);
+      font:getComputedStyle(document.querySelector('.section h2')).fontFamily,edge:getComputedStyle(document.querySelector('.button--dark')).boxShadow})`);
     let r = await look();
-    assert.deepEqual([r.band, r.text, r.bob], ['rgb(41, 39, 47)', 'rgb(244, 244, 245)', 'bob'], 'dark');
+    assert.deepEqual([r.band, r.text], ['rgb(41, 39, 47)', 'rgb(244, 244, 245)'], 'dark');
     await js("ClubSettings.set('theme','light')"); r = await look();
     assert.deepEqual([r.band, r.text], ['rgb(233, 231, 239)', 'rgb(24, 24, 27)'], 'light');
     await js("ClubSettings.set('contrast','on')"); r = await look();
     assert.equal(r.band, 'rgb(255, 255, 255)'); assert.match(r.edge, /rgb\(0, 0, 0\)/, 'no button edge in high contrast');
     await js("ClubSettings.reset();ClubSettings.set('easyFont','on');ClubSettings.set('motion','reduce')"); r = await look();
-    assert.match(r.font, /^Verdana/); assert.equal(r.bob, 'none');
+    assert.match(r.font, /^Verdana/);
     for (const w of [320, 390]) {
       await js("ClubSettings.reset();ClubSettings.set('textSize','xlarge');ClubSettings.set('spacing','roomy')");
       await size(w, 800, true); await go('/');
