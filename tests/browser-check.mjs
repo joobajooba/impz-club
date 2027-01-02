@@ -383,13 +383,38 @@ try {
   });
 
   console.log('Home page');
-  await check('hero title and its three buttons go to the right addresses', async () => {
+  await check('hero title and its three buttons', async () => {
     await size(1440); await go('/');
     assert.equal(await js("document.querySelector('h1').textContent"), 'Club Impz');
-    assert.deepEqual(await js("[...document.querySelectorAll('.hero .button')].map(a=>[a.textContent,a.getAttribute('href'),a.target])"),
-      [['Start Playing', LINKS.play, ''], ['Join the Community', LINKS.discord, '_blank'], ['View Collection', LINKS.collection, '_blank']]);
+    assert.deepEqual(await js("[...document.querySelectorAll('.hero .button')].map(b=>b.textContent)"), ['Start Playing', 'Join the Community', 'View Collection']);
     assert.ok(Object.values(LINKS).every(link => link.startsWith('https://')));
     assert.deepEqual(await js("[...document.querySelectorAll('h2')].map(h=>h.textContent)"), ['What is Club Impz?', 'The Imp Collection']);
+  });
+  await check('Start Playing, Join the Community and View Collection: a pop-up shows the address first, then Continue opens a new tab', async () => {
+    // Catch the new-tab link instead of really leaving (no outside sites are visited by these checks).
+    await js("window.__opened=null;document.addEventListener('click',e=>{const a=e.target.closest('a[target=_blank]');if(a){window.__opened=[a.href,a.target,a.rel];e.preventDefault()}},true)");
+    const buttons = "[...document.querySelectorAll('.home .button:not(.mixer .button, .leaving .button)')]";
+    const open = () => js("document.querySelector('.leaving').open");
+    const expected = [['Start Playing', 'the Club Impz game', LINKS.play], ['Join the Community', 'Discord', LINKS.discord], ['View Collection', 'OpenSea', LINKS.collection],
+      ['Join the Community', 'Discord', LINKS.discord], ['View Collection', 'OpenSea', LINKS.collection]];
+    assert.deepEqual(await js(`${buttons}.map(b=>b.textContent)`), expected.map(e => e[0]));
+    for (const [i, [label, name, href]] of expected.entries()) {
+      await js(`window.__opened=null;${buttons}[${i}].focus();${buttons}[${i}].click()`); await sleep(300);
+      assert.ok(await open(), `${label} did not open the pop-up`);
+      assert.equal(await js('window.__opened'), null, `${label} left before the pop-up was answered`);
+      assert.deepEqual(await js("['h2','.leaving__text','.leaving__address'].map(s=>document.querySelector('.leaving '+s).textContent)"),
+        ['Leaving Club Impz', `This link will take you to ${name}. Do you want to continue?`, href]);
+      await js("document.querySelector('.leaving__continue').click()"); await sleep(200);
+      assert.deepEqual(await js('window.__opened'), [new URL(href).href, '_blank', 'noopener noreferrer']);
+      assert.equal(await open(), false, 'Continue left the pop-up open');
+      assert.ok(await js(`document.activeElement===${buttons}[${i}]`), 'focus not back on the button');
+    }
+    await js(`window.__opened=null;${buttons}[0].click()`); await sleep(300);
+    await js("document.querySelector('.leaving__cancel').click()"); await sleep(200);
+    assert.equal(await open(), false, 'Cancel');
+    assert.equal(await js('window.__opened'), null, 'Cancel opened the link');
+    assert.equal(await js('location.pathname'), '/', 'left the page');
+    await go('/'); // fresh page for the next checks
   });
   await check('heading font and banner picture load from our own site', async () => {
     assert.ok(await js("document.fonts.ready.then(()=>[...document.fonts].some(f=>f.family.includes('Gasoek')&&f.status==='loaded'))"));
